@@ -189,6 +189,45 @@ print(record.save())  # File saved as data.txt
 """
 
 # Write your code here:
+from typing import Protocol
+
+class HasData(Protocol):
+    data: str
+class Saveable:
+    def __init__(self, filename):
+        self.filename = filename
+    def save(self):
+        return f"File save as {self.filename}"
+
+class JSONFormatMixin:
+    def to_json(self:HasData):
+        return f'{{"data": "{self.data}"}}'
+
+class CSVFormatMixin:
+    def to_csv(self : HasData):
+        return f'data, {self.data}'    
+
+class XMLFormatMixin:
+    def to_xml(self:HasData):
+        return f'<data>{self.data}</data>'  
+
+class DataRecord(JSONFormatMixin, CSVFormatMixin, XMLFormatMixin):
+    def __init__(self, filename, data):
+        self.data = data
+        self.saveable = Saveable(filename)
+
+    def save(self):
+        return self.saveable.save()
+
+record = DataRecord("data.txt", "Sample")
+print(record.to_json())
+print(record.to_csv())
+print(record.to_xml())
+print(record.save())  # File saved as data.txt
+
+                      
+      
+
 
 
 
@@ -245,7 +284,40 @@ print(f"Bear energy: {bear.energy}")
 """
 
 # Write your code here:
+class Animal:
+    def __init__(self, name):
+        self.name = name
+        self.energy = 0
+class CarnivoreDictMixin:
+    def eats_meat(self):
+        self.energy +=1
+        return f"Increase energy"
 
+class HerbivoreDictMixin:
+    def eats_plants(self):
+        self.energy += 1
+        return f"again increase energy"
+class OmnivoreDict(CarnivoreDictMixin, HerbivoreDictMixin):
+    pass
+
+class Lion(Animal, CarnivoreDictMixin):
+    def __init__(self, name):
+        super().__init__(name)
+
+class Sheep(Animal, HerbivoreDictMixin):
+    def __init__(self, name):
+        super().__init__(name)
+
+class Bear(Animal, CarnivoreDictMixin, HerbivoreDictMixin):
+    def __init__(self, name):
+        super().__init__(name)                
+lion = Lion("Simba")
+print(lion.eats_meat())         # Energy increased
+
+bear = Bear("Bruno")
+print(bear.eats_meat())         # Energy increased
+print(bear.eats_plants())       # Energy increased again
+print(f"Bear energy: {bear.energy}")
 
 
 # ============================================================================
@@ -267,8 +339,29 @@ print(AuthenticatedUser.__mro__)
 """
 
 # Write your code here:
+class SerializableMixin:
+    def serialize(self):
+        return f"Serializing {self.__class__.__name__}"
 
-
+    def deserialize(self, data):
+        return f"Deserializing {data} into {self.__class__.__name__}"
+class LoggableMixin:
+    def log_action(self, action):
+        return f"Logging action: {action} for {self.__class__.__name__}"
+class User:
+    def __init__(self, name, email):
+        self.id = 0
+        self.name = name
+        self.email = email
+class AuthenticatedUser(User, SerializableMixin, LoggableMixin):
+    def __init__(self, name, email):
+        super().__init__(name, email) 
+        self.id +=1               
+user = AuthenticatedUser("john", "john@email.com")
+print(user.log_action("login"))
+serialized = user.serialize()
+print(serialized)
+print(AuthenticatedUser.__mro__)
 
 # ============================================================================
 # EXERCISE 8: Create game object with abilities
@@ -321,7 +414,37 @@ print(receipt)
 """
 
 # Write your code here:
+class PaymentProcessorMixin:
+    def process_payment(self, amount):
+        return f"Processing payment of ${amount}"
+class LoggableMixin:
+    def log_transaction(self, amount):
+        return f"Logging transaction of ${amount}"
+class ValidatableMixin:
+    def validate_payment(self, amount):
+        if amount > 0:
+            return f"Payment of ${amount} is valid"
+        else:
+            return f"Payment of ${amount} is invalid"
+class NotifiableMixin:
+    def send_notification(self, message):
+        return f"Sending notification: {message}"
 
+class AdvancedPayment(PaymentProcessorMixin, LoggableMixin, ValidatableMixin, NotifiableMixin):
+    def process_with_checks(self, amount):
+        validation = self.validate_payment(amount)
+        self.log_transaction(amount)
+        if "valid" in validation:
+            processing = self.process_payment(amount)
+            self.send_notification("Payment successful")
+            return f"{validation}\n{processing}\nPayment successful"
+        else:
+            self.send_notification("Payment failed")
+            return f"{validation}\nPayment failed"
+
+processor = AdvancedPayment()
+receipt = processor.process_with_checks(100)
+print(receipt)                            
 
 
 # ============================================================================

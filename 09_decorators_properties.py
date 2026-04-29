@@ -14,19 +14,36 @@ Properties: Control attribute access with @property
 # CONCEPT 1: FUNCTION DECORATORS
 # ============================================================================
 
+# def log_function(func):
+#     def wrapper(*args, **kwargs):
+#         print(f"Calling {func.__name__} with {args}, {kwargs}")
+#         result = func(*args, **kwargs)
+#         print(f"{func.__name__} returned {result}")
+#         return result
+#     return wrapper
+
+# @log_function
+# def add(a, b):
+#     return a + b
+
+# print(add(2, 3))
 def log_function(func):
+    # func is the function we are decorating
     def wrapper(*args, **kwargs):
-        print(f"Calling {func.__name__} with {args}, {kwargs}")
+        # this wrapper fun run before the original function
+        print("function is about to be called")
         result = func(*args, **kwargs)
-        print(f"{func.__name__} returned {result}")
+        # this runs after the original function
+        print("function has finished")
         return result
     return wrapper
 
-@log_function
-def add(a, b):
-    return a + b
 
-print(add(2, 3))
+
+
+
+
+
 
 # ============================================================================
 # CONCEPT 2: CLASS DECORATORS

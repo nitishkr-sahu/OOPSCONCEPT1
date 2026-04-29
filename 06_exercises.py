@@ -70,3 +70,30 @@ from abc import ABC, abstractmethod
 
 # WRITE YOUR SOLUTIONS HERE:
 # Start with Exercise 1 and complete one by one
+class PaymentProcessor(ABC):
+    @abstractmethod
+    def process(self, amount):
+        pass
+
+class CreditCardProcessor(PaymentProcessor):
+    def process(self, amount):
+        print(f"Processing credit card payment of ${amount}")
+
+class PayPalProcessor(PaymentProcessor):
+    def process(self, amount):
+        print(f"Processing PayPal payment of ${amount}")
+
+class BitcoinProcessor(PaymentProcessor):
+    def process(self, amount):
+        print(f"Processing Bitcoin payment of ${amount}")
+
+def process_payment(processor, amount):
+    processor.process(amount)
+
+creditcardProcessor = CreditCardProcessor()
+paypalProcessor = PayPalProcessor()
+bitcoinProcessor = BitcoinProcessor()
+print("\n--- Exercise 1: Payment Processors ---")
+process_payment(creditcardProcessor, 100)
+process_payment(paypalProcessor, 200)
+process_payment(bitcoinProcessor, 300)    
